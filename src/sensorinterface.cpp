@@ -49,9 +49,9 @@ bool readSensor() {
   int16_t gzWhole  = (gzFirst << 8) | gzSecond;
 
   //convert, then subtract the calibration
-  data.ax = xWhole / 8192.0 - offsets.ax;   // 16384 counts per g at +/-2g
-  data.ay = yWhole / 8192.0 - offsets.ay;
-  data.az = zWhole / 8192.0 - offsets.az;
+  data.ax = xWhole / 4096.0 - offsets.ax;   // 16384 counts per g at +/-2g
+  data.ay = yWhole / 4096.0 - offsets.ay;
+  data.az = zWhole / 4096.0 - offsets.az;
 
   data.gx = gxWhole / 131.0 - offsets.gx;    // 131 counts per deg/s at +/-250 deg/s
   data.gy = gyWhole / 131.0 - offsets.gy;
@@ -149,7 +149,7 @@ void wakeSensor() {
 
   Wire.beginTransmission(0x68);
   Wire.write(0x1c);
-  Wire.write(0x08);
+  Wire.write(0x10);
   Wire.endTransmission();
   delay(100); // give it time to settle before reading
 }

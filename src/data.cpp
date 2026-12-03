@@ -35,4 +35,4 @@ unsigned long lastSample = 0; // Timestamp for the last sensor read
 const unsigned long SAMPLE_INTERVAL_MS = 10; // 100 Hz sensor reads
 const unsigned long SEND_INTERVAL_MS = 50;   // 20 Hz stream to the browser
 
-bool debugMode = true; // Flag to indicate if debug mode is enabled
+bool debugMode = false; // Flag to indicate if debug mode is enabled
