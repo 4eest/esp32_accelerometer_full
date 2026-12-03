@@ -17,23 +17,6 @@ void handleCommands() {
   // exchange(false) reads AND clears the flag in one atomic step,
   // so a command can never be handled twice or lost between read/clear.
 
-  /*
-  Serial.print("accel: ");
-  Serial.print(data.ax);
-  Serial.print(", ");
-  Serial.print(data.ay);
-  Serial.print(", ");
-  Serial.print(data.az);
-
-  //degrees per second
-  Serial.print("   gyro: ");
-  Serial.print(data.gx);
-  Serial.print(", ");
-  Serial.print(data.gy);
-  Serial.print(", ");
-  Serial.println(data.gz);
-  */
-
   if (uCmd.toggleLED.exchange(false)) {
     if (debugMode) {
       Serial.println("debug: executing updateLEDState()");

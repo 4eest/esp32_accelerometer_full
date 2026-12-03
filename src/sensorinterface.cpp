@@ -49,9 +49,9 @@ bool readSensor() {
   int16_t gzWhole  = (gzFirst << 8) | gzSecond;
 
   //convert, then subtract the calibration
-  data.ax = xWhole / 16384.0 - offsets.ax;   // 16384 counts per g at +/-2g
-  data.ay = yWhole / 16384.0 - offsets.ay;
-  data.az = zWhole / 16384.0 - offsets.az;
+  data.ax = xWhole / 8192.0 - offsets.ax;   // 16384 counts per g at +/-2g
+  data.ay = yWhole / 8192.0 - offsets.ay;
+  data.az = zWhole / 8192.0 - offsets.az;
 
   data.gx = gxWhole / 131.0 - offsets.gx;    // 131 counts per deg/s at +/-250 deg/s
   data.gy = gyWhole / 131.0 - offsets.gy;
@@ -72,13 +72,17 @@ void computeMagnitude() {
 void calibrateSensor() {
   // clear old offsets so the average is raw data
   offsets = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-  offsets = takeAverage(10);
+  offsets = takeAverage(100, 10);
   Serial.println("calibrated");
 }
 
 //todo
 void measureSensor() {
-    // Implement measurement logic here
+  // fill the buffer with 10 samples, each of their own average of 10 readings
+  for (int i = 0; i < 10; i++) {
+    sensorBuffer[i] = takeAverage(10, 10);
+    delay(50); // give the sensor time to settle between samples
+  }
 };
 
 void resetSensor() {
@@ -142,12 +146,17 @@ void wakeSensor() {
   Wire.write(0x6B);
   Wire.write(0x00);
   Wire.endTransmission();
+
+  Wire.beginTransmission(0x68);
+  Wire.write(0x1c);
+  Wire.write(0x08);
+  Wire.endTransmission();
   delay(100); // give it time to settle before reading
 }
 
 // average over a number of samples, board has to be still
-sensorData takeAverage(int samples) {
-  sensorData sum = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+struct sensorData takeAverage(int samples, int delayMs) {
+  struct sensorData sum = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
   int good = 0;
 
   for (int i = 0; i < samples; i++) {
@@ -160,7 +169,7 @@ sensorData takeAverage(int samples) {
       sum.gz += data.gz;
       good++;
     }
-    delay(10);
+    delay(delayMs);
   }
 
   if (good > 0) {

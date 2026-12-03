@@ -77,11 +77,20 @@ void sendSensorData() {
   ws.textAll(buf);
 };
 
-// "mdata:ax,ay,az,gx,gy,gz"
-// TODO: send your actual measurement result once measureSensor() stores one.
+// Sends the whole measurement buffer in ONE frame:
+// "mbuf:ax,ay,az,gx,gy,gz;ax,ay,az,gx,gy,gz;...;"  (10 samples, ';' between samples)
+// The browser splits it, plots it, and computes averages/magnitudes itself.
 void sendMeasurementData() {
-  char buf[96];
-  snprintf(buf, sizeof(buf), "mdata:%.3f,%.3f,%.3f,%.3f,%.3f,%.3f",
-           data.ax, data.ay, data.az, data.gx, data.gy, data.gz);
-  ws.textAll(buf);
+  if (ws.count() == 0) return;                 // nobody listening
+
+  String msg = "mbuf:";
+  msg.reserve(5 + 10 * 6 * 10);                // ~10 chars per value, avoids re-allocations
+  char sample[80];
+  for (int i = 0; i < 10; i++) {
+    const sensorData& s = sensorBuffer[i];
+    snprintf(sample, sizeof(sample), "%.3f,%.3f,%.3f,%.3f,%.3f,%.3f;",
+             s.ax, s.ay, s.az, s.gx, s.gy, s.gz);
+    msg += sample;
+  }
+  ws.textAll(msg);
 };
