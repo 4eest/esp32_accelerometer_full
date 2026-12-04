@@ -33,6 +33,9 @@ void handleCommands() {
   }
   if (uCmd.reset.exchange(false)) {
     resetSensor();
+    sendMeasurementData();  // send the cleared buffer to the browser
+    sendLEDState();         // send the cleared LED state to the browser
+    sendSensorData();      // send the cleared sensor data to the browser
   }
 };
 

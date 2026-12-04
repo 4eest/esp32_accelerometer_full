@@ -98,6 +98,7 @@ void resetSensor() {
     uC.calibrated = false;
     uC.measured = false;
     uC.ledState = false;
+    digitalWrite(LED_PIN, LOW);  // turn the physical LED off to match
     uC.calibrationData = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 };
 
