@@ -60,8 +60,6 @@ const char index_html[] = R"rawliteral(
     const value = e.data.slice(i + 1);
 
     if (key === 'led') document.getElementById('led').innerText = value === '1' ? 'ON' : 'OFF';
-    if (key === 'cal') document.getElementById('cal').innerText = value === '1' ? 'IN PROGRESS' : 'NOT IN PROGRESS';
-    if (key === 'meas') document.getElementById('meas').innerText = value === '1' ? 'IN PROGRESS' : 'NOT IN PROGRESS';
 
     if (key === 'imu')   fill(['valAX','valAY','valAZ','valGX','valGY','valGZ','valAM','valGM'], value);
     if (key === 'mbuf')  showMeasurement(value);

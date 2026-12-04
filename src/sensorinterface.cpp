@@ -5,7 +5,6 @@
 #include <Wire.h>
 
 //measuered calibration of sensor
-//will take the calibration data over 10 samples
 static sensorData offsets = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 
 // returns false if the sensor didnt send all 14 bytes
@@ -49,7 +48,7 @@ bool readSensor() {
   int16_t gzWhole  = (gzFirst << 8) | gzSecond;
 
   //convert, then subtract the calibration
-  data.ax = xWhole / 4096.0 - offsets.ax;   // 16384 counts per g at +/-2g
+  data.ax = xWhole / 4096.0 - offsets.ax;
   data.ay = yWhole / 4096.0 - offsets.ay;
   data.az = zWhole / 4096.0 - offsets.az;
 
